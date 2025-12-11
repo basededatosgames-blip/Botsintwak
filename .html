@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMPACTO | Neo-Agency</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100;0,400;0,700;0,900;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pop: {
+                            yellow: '#EDF228', /* Acid Yellow */
+                            black: '#0a0a0a',
+                            white: '#F0F0F0',
+                            blue: '#2B45F3',   /* Electric Blue */
+                            pink: '#FF2A93',   /* Hot Pink */
+                            green: '#00FF66'   /* Cyber Green */
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Archivo', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace'],
+                    },
+                    animation: {
+                        'marquee': 'marquee 10s linear infinite',
+                        'marquee-reverse': 'marquee 15s linear infinite reverse',
+                        'noise': 'noise 0.2s infinite',
+                        'glitch': 'glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite',
+                        'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        },
+                        noise: {
+                            '0%, 100%': { backgroundPosition: '0 0' },
+                            '10%': { backgroundPosition: '-5% -10%' },
+                            '20%': { backgroundPosition: '-15% 5%' },
+                            '30%': { backgroundPosition: '7% -25%' },
+                            '40%': { backgroundPosition: '20% 25%' },
+                            '50%': { backgroundPosition: '-25% 10%' },
+                            '60%': { backgroundPosition: '15% 5%' },
+                            '70%': { backgroundPosition: '0% 15%' },
+                            '80%': { backgroundPosition: '25% 35%' },
+                            '90%': { backgroundPosition: '-10% 10%' }
+                        },
+                        glitch: {
+                            '0%': { transform: 'translate(0)' },
+                            '20%': { transform: 'translate(-2px, 2px)' },
+                            '40%': { transform: 'translate(-2px, -2px)' },
+                            '60%': { transform: 'translate(2px, 2px)' },
+                            '80%': { transform: 'translate(2px, -2px)' },
+                            '100%': { transform: 'translate(0)' }
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- CORE VISUALS --- */
+        body {
+            background-color: #F0F0F0;
+            color: #0a0a0a;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* --- SCROLL PROGRESS BAR --- */
+        #scroll-progress {
+            position: fixed; top: 0; left: 0; height: 8px; background: #EDF228; z-index: 10001; width: 0%; border-right: 2px solid black;
+        }
+
+        /* --- NOISE OVERLAY --- */
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9998; opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
+            animation: noise 0.2s steps(10) infinite;
+        }
+
+        /* --- VELOCITY SKEW CONTAINER --- */
+        #main-wrapper {
+            width: 100%;
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        #cursor {
+            position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+            background: #EDF228; border: 2px solid #0a0a0a;
+            transform: translate(-50%, -50%); pointer-events: none; z-index: 10000;
+            transition: transform 0.1s, width 0.3s, height 0.3s;
+            mix-blend-mode: exclusion;
+        }
+        body.hover-active #cursor {
+            transform: translate(-50%, -50%) scale(4);
+            background: #fff;
+            border-color: transparent;
+            mix-blend-mode: difference;
+        }
+
+        /* --- BRUTALIST COMPONENTS --- */
+        .brutal-btn {
+            background: #0a0a0a; color: white;
+            border: 2px solid #0a0a0a;
+            box-shadow: 6px 6px 0px #0a0a0a; /* Hard shadow */
+            transition: all 0.1s;
+        }
+        .brutal-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #0a0a0a;
+            background: #EDF228; color: #0a0a0a;
+        }
+        .brutal-btn:active {
+            transform: translate(6px, 6px);
+            box-shadow: 0px 0px 0px #0a0a0a;
+        }
+
+        .brutal-card {
+            border: 3px solid #0a0a0a;
+            background: white;
+            position: relative;
+            transition: transform 0.2s;
+        }
+        .brutal-card::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0a0a0a; z-index: -1; transition: transform 0.2s;
+            transform: translate(8px, 8px);
+        }
+        .brutal-card:hover { transform: translate(-4px, -4px); }
+        .brutal-card:hover::after { transform: translate(16px, 16px); background: #2B45F3; }
+
+        /* Glitch Effect on Hover */
+        .group:hover .glitch-effect {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+            filter: hue-rotate(90deg) contrast(1.2);
+        }
+
+        /* Jitter Text Hover */
+        .hover-jitter:hover {
+            display: inline-block;
+            animation: shake 0.5s infinite;
+            color: #EDF228;
+        }
+
+        /* --- TEXT EFFECTS --- */
+        .outline-text {
+            color: transparent;
+            -webkit-text-stroke: 2px #0a0a0a;
+            transition: all 0.3s;
+        }
+        .group:hover .outline-text {
+            color: #EDF228;
+            -webkit-text-stroke: 0px;
+        }
+
+        /* --- SCROLL REVEAL --- */
+        .slide-up {
+            opacity: 0; transform: translateY(100px);
+            transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .slide-up.visible {
+            opacity: 1; transform: translateY(0);
+        }
+
+        /* --- MODAL TRANSITION --- */
+        .modal-overlay {
+            background: #EDF228;
+            clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+            transition: clip-path 0.6s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+        .modal-overlay.active {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        /* Staggered List Animation */
+        .stagger-item {
+            opacity: 0; transform: translateY(30px);
+            transition: all 0.5s ease-out;
+        }
+        .modal-open .stagger-item {
+            opacity: 1; transform: translateY(0);
+        }
+
+        /* --- STICKER EFFECT --- */
+        .sticker {
+            transform: rotate(-2deg);
+            transition: transform 0.3s;
+        }
+        .sticker:hover { transform: rotate(2deg) scale(1.1); z-index: 10; }
+
+        /* Scrollbar for modal */
+        .custom-scroll::-webkit-scrollbar { width: 12px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #fff; border-left: 2px solid #000; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #000; border: 2px solid #fff; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #EDF228; }
+
+        /* Brand Box Hover */
+        .brand-box {
+            border: 2px solid black;
+            transition: all 0.2s;
+        }
+        .brand-box:hover {
+            transform: scale(1.05) rotate(1deg);
+            box-shadow: 4px 4px 0px black;
+            background: black;
+            color: white;
+        }
+        .brand-box:hover i {
+            animation: shake 0.5s infinite;
+        }
+
+    </style>
+</head>
+<body class="selection:bg-pop-pink selection:text-white">
+
+    <!-- FX LAYERS -->
+    <div class="noise-overlay"></div>
+    <div id="scroll-progress"></div>
+    <div id="cursor"></div>
+
+    <!-- PRELOADER -->
+    <div id="loader" class="fixed inset-0 bg-pop-black z-[99999] flex flex-col items-center justify-center text-pop-yellow transition-transform duration-700 ease-in-out">
+        <div class="text-[15vw] font-black leading-none animate-pulse">100%</div>
+        <div class="font-mono text-xl mt-4">CARGANDO RUIDO...</div>
+    </div>
+
+    <!-- MAIN WRAPPER (For Skew Effect) -->
+    <div id="main-wrapper">
+
+        <!-- NAV -->
+        <nav class="fixed top-0 w-full z-50 px-6 py-6 flex justify-between items-center mix-blend-difference text-white pointer-events-none">
+            <div class="pointer-events-auto cursor-pointer hover-trigger" onclick="window.scrollTo(0,0)">
+                <span class="font-black text-3xl tracking-tighter border-2 border-white px-2 bg-white text-black hover:bg-black hover:text-white transition-colors">IMPACTO.</span>
+            </div>
+            <button onclick="openModal('modal-menu')" class="pointer-events-auto font-bold text-xl hover:text-pop-yellow hover-trigger hover-jitter">MENU</button>
+        </nav>
+
+        <!-- HERO -->
+        <header class="min-h-screen flex flex-col justify-center px-6 pt-20 relative overflow-hidden bg-pop-white">
+            <!-- Stickers / Background Visuals -->
+            <div class="absolute top-[10%] left-[5%] text-6xl opacity-20 rotate-12 animate-spin-slow">❋</div>
+            <div class="absolute bottom-[20%] right-[10%] text-8xl opacity-20 -rotate-12 animate-pulse">✹</div>
+            <div class="absolute top-[15%] right-[20%] w-32 h-32 bg-pop-blue rounded-full blur-[80px] opacity-40 animate-pulse"></div>
+            
+            <div class="max-w-[100rem] mx-auto w-full relative z-10">
+                <div class="inline-block bg-pop-black text-white px-4 py-2 font-mono font-bold text-sm rotate-[-3deg] mb-6 shadow-[4px_4px_0px_#EDF228] animate-bounce">
+                    ★ AGENCIA SOCIAL RADICAL ★
+                </div>
+
+                <h1 class="text-[13vw] leading-[0.8] font-black tracking-tighter mb-8 uppercase break-all">
+                    <!-- FIX: DISEÑO con Ñ HTML entity para asegurar renderizado -->
+                    <div class="overflow-hidden"><span class="block slide-up delay-100 hover:text-pop-blue transition-colors cursor-default hover-glitch">ROMPE</span></div>
+                    <div class="overflow-hidden flex items-center flex-wrap">
+                        <span class="block slide-up delay-200 outline-text hover:text-pop-pink transition-colors cursor-default">TODO</span>
+                        <!-- VIDEO ELEMENT IN HERO -->
+                        <div class="h-[10vw] w-[15vw] mx-4 bg-black rotate-3 slide-up delay-300 overflow-hidden border-4 border-black group relative">
+                            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300 glitch-effect">
+                        </div>
+                    </div>
+                    <div class="overflow-hidden"><span class="block slide-up delay-400 text-pop-black">AHORA</span></div>
+                </h1>
+
+                <div class="flex flex-col md:flex-row gap-8 items-start mt-12 slide-up delay-500">
+                    <p class="font-mono text-lg max-w-md border-l-4 border-black pl-4">
+                        Ayudamos a las ONGs a dejar de ser invisibles. Estrategia agresiva para causas nobles.
+                    </p>
+                    <button onclick="openModal('modal-proyectos')" class="brutal-btn px-10 py-5 font-black text-2xl uppercase hover-trigger flex items-center gap-4">
+                        Ver Proyectos <i class="fas fa-bolt animate-pulse"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- BRANDS COLLABORATION MARQUEE -->
+        <div class="bg-black text-white py-12 border-y-4 border-pop-yellow relative z-20">
+            <p class="text-center font-mono text-xs mb-6 text-gray-500 tracking-[0.3em]">CONFIAN EN EL CAOS</p>
+            <div class="flex animate-marquee whitespace-nowrap font-black text-5xl uppercase items-center opacity-80 hover:opacity-100 transition-opacity">
+                <span class="mx-12 hover:text-pop-blue transition-colors cursor-default">GOOGLE.ORG</span> <span class="text-pop-yellow text-2xl">★</span>
+                <span class="mx-12 hover:text-pop-pink transition-colors cursor-default">NIKE IMPACT</span> <span class="text-pop-yellow text-2xl">★</span>
+                <span class="mx-12 hover:text-pop-green transition-colors cursor-default">ADOBE CREATE</span> <span class="text-pop-yellow text-2xl">★</span>
+                <span class="mx-12 hover:text-pop-blue transition-colors cursor-default">WWF</span> <span class="text-pop-yellow text-2xl">★</span>
+                <span class="mx-12 hover:text-pop-pink transition-colors cursor-default">UNICEF LABS</span> <span class="text-pop-yellow text-2xl">★</span>
+                <!-- Loop -->
+                <span class="mx-12 hover:text-pop-blue transition-colors cursor-default">GOOGLE.ORG</span> <span class="text-pop-yellow text-2xl">★</span>
+                <span class="mx-12 hover:text-pop-pink transition-colors cursor-default">NIKE IMPACT</span> <span class="text-pop-yellow text-2xl">★</span>
+            </div>
+        </div>
+
+        <!-- MARQUEE STRIP (Yellow) -->
+        <div class="bg-pop-yellow border-b-4 border-black py-4 overflow-hidden -rotate-1 scale-105 relative z-20">
+            <div class="flex animate-marquee-reverse whitespace-nowrap font-black text-5xl uppercase text-black">
+                <span class="mx-12">★ Make It Loud</span>
+                <span class="mx-12 outline-text" style="-webkit-text-stroke: 2px black; color: transparent;">Social Change</span>
+                <span class="mx-12">★ Impact Now</span>
+                <span class="mx-12 outline-text" style="-webkit-text-stroke: 2px black; color: transparent;">No Boring Stuff</span>
+                <span class="mx-12">★ Make It Loud</span>
+            </div>
+        </div>
+
+        <!-- FEATURED PROJECTS PREVIEW -->
+        <section class="py-32 px-6 bg-pop-white relative z-10">
+            <div class="max-w-[90rem] mx-auto">
+                <div class="flex justify-between items-end mb-24 border-b-4 border-black pb-8">
+                    <h2 class="text-7xl md:text-9xl font-black uppercase leading-none">Casos<br><span class="text-pop-blue">Reales</span></h2>
+                    <div class="hidden md:block text-right font-mono font-bold">
+                        (2024 - 2025)<br>SCROLL DOWN ↓
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+                    
+                    <!-- Card 1 (FIXED VISUALS) -->
+                    <div class="group cursor-pointer hover-trigger slide-up" onclick="openProjectDetail('voces')">
+                        <div class="brutal-card h-[600px] mb-6 overflow-hidden relative">
+                            <!-- Guaranteed Image -->
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0 glitch-effect">
+                            <div class="absolute top-4 left-4 bg-pop-yellow border-2 border-black px-4 py-1 font-bold font-mono text-sm sticker">RETRATO</div>
+                        </div>
+                        <div class="flex justify-between items-center border-b-4 border-black pb-4">
+                            <h3 class="text-5xl font-black uppercase m-0 group-hover:text-pop-blue transition-colors">Voces</h3>
+                            <span class="font-mono font-bold text-xl">01</span>
+                        </div>
+                        <p class="font-mono mt-2 text-gray-600">Identidad Visual • Activismo</p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="group cursor-pointer hover-trigger slide-up md:mt-32" onclick="openProjectDetail('futurelab')">
+                        <div class="brutal-card h-[600px] mb-6 overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0 glitch-effect">
+                            <div class="absolute top-4 left-4 bg-pop-pink border-2 border-black px-4 py-1 font-bold font-mono text-sm text-white sticker">TECH</div>
+                        </div>
+                        <div class="flex justify-between items-center border-b-4 border-black pb-4">
+                            <h3 class="text-5xl font-black uppercase m-0 group-hover:text-pop-pink transition-colors">Future Lab</h3>
+                            <span class="font-mono font-bold text-xl">02</span>
+                        </div>
+                        <p class="font-mono mt-2 text-gray-600">Web Development • Educación</p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="group cursor-pointer hover-trigger slide-up" onclick="openProjectDetail('bionet')">
+                        <div class="brutal-card h-[600px] mb-6 overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 grayscale group-hover:grayscale-0 glitch-effect">
+                            <div class="absolute top-4 left-4 bg-pop-green border-2 border-black px-4 py-1 font-bold font-mono text-sm sticker">ECO</div>
+                        </div>
+                        <div class="flex justify-between items-center border-b-4 border-black pb-4">
+                            <h3 class="text-5xl font-black uppercase m-0 group-hover:text-pop-green transition-colors">Bio-Net</h3>
+                            <span class="font-mono font-bold text-xl">03</span>
+                        </div>
+                        <p class="font-mono mt-2 text-gray-600">App Design • Sostenibilidad</p>
+                    </div>
+
+                    <!-- CTA -->
+                    <div class="group cursor-pointer hover-trigger slide-up md:mt-32" onclick="openModal('modal-contacto')">
+                        <div class="h-[600px] bg-pop-black border-4 border-black flex flex-col items-center justify-center text-center p-8 relative overflow-hidden transition-transform hover:-translate-y-4 shadow-[8px_8px_0px_#EDF228]">
+                            <div class="text-9xl mb-6 animate-bounce">👋</div>
+                            <h3 class="text-6xl font-black uppercase text-white mb-4">¿Tu Turno?</h3>
+                            <div class="bg-pop-yellow text-black px-8 py-4 font-bold uppercase text-xl border-2 border-black hover:bg-white transition-colors">
+                                Iniciar Proyecto
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- BRANDS GRID (New Section - FILTERED) -->
+        <section class="py-24 bg-white border-t-4 border-black relative z-10">
+            <div class="max-w-[90rem] mx-auto px-6 text-center">
+                <h3 class="text-4xl font-black uppercase mb-12">Aliados del Caos</h3>
+                <!-- Adjusted to 3 cols for 3 items -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Brand 1: Spotify -->
+                    <div class="brand-box h-48 flex items-center justify-center cursor-default group hover-trigger">
+                        <i class="fab fa-spotify text-7xl transition-transform group-hover:scale-125"></i>
+                    </div>
+                    <!-- Brand 2: Google -->
+                    <div class="brand-box h-48 flex items-center justify-center cursor-default group hover-trigger">
+                        <i class="fab fa-google text-7xl transition-transform group-hover:scale-125"></i>
+                    </div>
+                    <!-- Brand 3: Amazon -->
+                    <div class="brand-box h-48 flex items-center justify-center cursor-default group hover-trigger">
+                        <i class="fab fa-amazon text-7xl transition-transform group-hover:scale-125"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="bg-pop-black text-white pt-24 pb-12 px-6 border-t-8 border-pop-blue">
+            <div class="max-w-[90rem] mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 border-b-4 border-white/20 pb-12 mb-12">
+                    <div>
+                        <h2 class="text-[12vw] leading-none font-black text-pop-yellow mb-4">HOLA.</h2>
+                        <button onclick="openModal('modal-contacto')" class="text-4xl font-bold border-b-4 border-white hover:text-pop-blue hover:border-pop-blue transition-colors hover-trigger">
+                            hola@impacto.studio
+                        </button>
+                    </div>
+                    <div class="flex flex-col justify-end items-start md:items-end font-mono text-xl space-y-4">
+                        <a href="#" class="hover:text-pop-pink hover:translate-x-4 transition-transform hover-trigger">INSTAGRAM ↗</a>
+                        <a href="#" class="hover:text-pop-blue hover:translate-x-4 transition-transform hover-trigger">LINKEDIN ↗</a>
+                        <a href="#" class="hover:text-pop-green hover:translate-x-4 transition-transform hover-trigger">TWITTER ↗</a>
+                    </div>
+                </div>
+                <div class="flex flex-col md:flex-row justify-between font-mono text-sm text-gray-500 uppercase font-bold">
+                    <span>© 2025 IMPACTO AGENCY.</span>
+                    <span>SIN MIEDO AL ÉXITO.</span>
+                </div>
+            </div>
+        </footer>
+
+    </div> <!-- End Main Wrapper -->
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- MENU (CENTERED) -->
+    <div id="modal-menu" class="fixed inset-0 z-[100] modal-overlay hidden flex-col items-center justify-center transition-all duration-500 pointer-events-none h-screen w-screen">
+        <button onclick="closeModal()" class="absolute top-8 right-8 text-5xl font-black hover:rotate-90 transition-transform pointer-events-auto hover-trigger">✕</button>
+        <div class="flex flex-col gap-4 text-center pointer-events-auto w-full px-4">
+            <!-- Restaurado: hover-scramble y data-text -->
+            <button onclick="closeModal(); window.scrollTo(0,0)" class="text-5xl md:text-9xl font-black uppercase hover:text-white hover:stroke-black transition-colors hover-scramble hover-trigger leading-tight" data-text="INICIO" style="-webkit-text-stroke: 3px black; color: transparent;">INICIO</button>
+            <button onclick="openModal('modal-proyectos')" class="text-5xl md:text-9xl font-black uppercase hover:text-white hover:stroke-black transition-colors hover-scramble hover-trigger leading-tight" data-text="PROYECTOS" style="-webkit-text-stroke: 3px black; color: transparent;">PROYECTOS</button>
+            <button onclick="openModal('modal-contacto')" class="text-5xl md:text-9xl font-black uppercase hover:text-white hover:stroke-black transition-colors hover-scramble hover-trigger leading-tight" data-text="CONTACTO" style="-webkit-text-stroke: 3px black; color: transparent;">CONTACTO</button>
+        </div>
+    </div>
+
+    <!-- PROYECTOS LIST (General List) -->
+    <div id="modal-proyectos" class="fixed inset-0 z-[100] bg-white hidden flex-col transition-transform duration-500 translate-y-full h-full">
+        <div class="flex justify-between items-center p-6 border-b-4 border-black bg-pop-yellow sticky top-0 z-20">
+            <h2 class="text-4xl font-black uppercase">Archivo Completo</h2>
+            <button onclick="closeModal()" class="w-16 h-16 bg-black text-white flex items-center justify-center text-2xl font-bold hover:bg-white hover:text-black border-4 border-black transition-colors hover-trigger">✕</button>
+        </div>
+        <!-- Scrollable Area -->
+        <div class="flex-1 overflow-y-auto p-6 md:p-12 bg-white custom-scroll h-full">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-32">
+                <!-- Project 1 (Voces) -->
+                <div class="border-4 border-black p-4 hover:bg-gray-100 transition-colors cursor-pointer group stagger-item" onclick="openProjectDetail('voces')" style="transition-delay: 0.1s;">
+                    <div class="h-64 bg-gray-200 mb-4 border-2 border-black overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-3xl font-black uppercase">Voces</h3>
+                    <p class="font-mono text-sm mt-2 border-t-2 border-black pt-2 font-bold">Retrato</p>
+                </div>
+                <!-- Project 2 -->
+                <div class="border-4 border-black p-4 hover:bg-gray-100 transition-colors cursor-pointer group stagger-item" onclick="openProjectDetail('futurelab')" style="transition-delay: 0.2s;">
+                    <div class="h-64 bg-gray-200 mb-4 border-2 border-black overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-3xl font-black uppercase">Future Lab</h3>
+                    <p class="font-mono text-sm mt-2 border-t-2 border-black pt-2 font-bold">Tech</p>
+                </div>
+                <!-- Project 3 -->
+                <div class="border-4 border-black p-4 hover:bg-gray-100 transition-colors cursor-pointer group stagger-item" onclick="openProjectDetail('bionet')" style="transition-delay: 0.3s;">
+                    <div class="h-64 bg-gray-200 mb-4 border-2 border-black overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-3xl font-black uppercase">Bio-Net</h3>
+                    <p class="font-mono text-sm mt-2 border-t-2 border-black pt-2 font-bold">Eco</p>
+                </div>
+                <!-- Project 4 -->
+                <div class="border-4 border-black p-4 hover:bg-gray-100 transition-colors cursor-pointer group stagger-item" onclick="openProjectDetail('mindmatters')" style="transition-delay: 0.4s;">
+                    <div class="h-64 bg-gray-200 mb-4 border-2 border-black overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-3xl font-black uppercase">Mind Matters</h3>
+                    <p class="font-mono text-sm mt-2 border-t-2 border-black pt-2 font-bold">Salud</p>
+                </div>
+                <!-- Project 5 -->
+                <div class="border-4 border-black p-4 hover:bg-gray-100 transition-colors cursor-pointer group stagger-item" onclick="openProjectDetail('rawdata')" style="transition-delay: 0.5s;">
+                    <div class="h-64 bg-gray-200 mb-4 border-2 border-black overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-3xl font-black uppercase">Raw Data</h3>
+                    <p class="font-mono text-sm mt-2 border-t-2 border-black pt-2 font-bold">Data</p>
+                </div>
+                 <!-- Project 6 -->
+                <div class="border-4 border-black p-4 hover:bg-gray-100 transition-colors cursor-pointer group stagger-item" onclick="openProjectDetail('neonrights')" style="transition-delay: 0.6s;">
+                    <div class="h-64 bg-gray-200 mb-4 border-2 border-black overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-3xl font-black uppercase">Neon Rights</h3>
+                    <p class="font-mono text-sm mt-2 border-t-2 border-black pt-2 font-bold">Activismo</p>
+                </div>
+                <!-- New Project 7 (SOLAR IMAGE FIXED) -->
+                <div class="border-4 border-black p-4 hover:bg-gray-100 transition-colors cursor-pointer group stagger-item" onclick="openProjectDetail('solar')" style="transition-delay: 0.7s;">
+                    <div class="h-64 bg-gray-200 mb-4 border-2 border-black overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-3xl font-black uppercase">Solar Init</h3>
+                    <p class="font-mono text-sm mt-2 border-t-2 border-black pt-2 font-bold">Energy</p>
+                </div>
+                <!-- New Project 8 -->
+                <div class="border-4 border-black p-4 hover:bg-gray-100 transition-colors cursor-pointer group stagger-item" onclick="openProjectDetail('ocean')" style="transition-delay: 0.8s;">
+                    <div class="h-64 bg-gray-200 mb-4 border-2 border-black overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1621451537084-482c73073a0f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-3xl font-black uppercase">Ocean Clean</h3>
+                    <p class="font-mono text-sm mt-2 border-t-2 border-black pt-2 font-bold">Plastic</p>
+                </div>
+                <!-- New Project 9 -->
+                <div class="border-4 border-black p-4 hover:bg-gray-100 transition-colors cursor-pointer group stagger-item" onclick="openProjectDetail('senior')" style="transition-delay: 0.9s;">
+                    <div class="h-64 bg-gray-200 mb-4 border-2 border-black overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition-transform grayscale group-hover:grayscale-0">
+                    </div>
+                    <h3 class="text-3xl font-black uppercase">Silver Tech</h3>
+                    <p class="font-mono text-sm mt-2 border-t-2 border-black pt-2 font-bold">Education</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SINGLE PROJECT DETAIL MODAL (SCROLLABLE & DYNAMIC) -->
+    <div id="modal-project-detail" class="fixed inset-0 z-[150] bg-pop-black hidden flex-col transition-transform duration-500 translate-y-full text-white h-full">
+        <div class="absolute top-0 left-0 w-full p-6 flex justify-end z-[60] bg-gradient-to-b from-black/80 to-transparent pointer-events-none">
+            <button onclick="closeProjectDetail()" class="w-16 h-16 bg-pop-yellow text-black rounded-full flex items-center justify-center text-2xl font-bold hover:scale-110 transition-transform border-4 border-black hover-trigger pointer-events-auto">✕</button>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto custom-scroll w-full h-full">
+            <!-- Header Image (Full Height) -->
+            <div class="min-h-[70vh] w-full relative overflow-hidden border-b-4 border-white">
+                <img id="detail-image" src="" class="w-full h-full object-cover grayscale opacity-80">
+                <div class="absolute inset-0 bg-gradient-to-t from-pop-black via-transparent to-transparent"></div>
+                <div class="absolute bottom-0 left-0 p-6 md:p-12 w-full max-w-[90rem] mx-auto">
+                    <span id="detail-tag" class="bg-pop-blue text-white px-6 py-2 font-mono font-bold text-xl mb-6 inline-block border-2 border-white transform -rotate-2">TAG</span>
+                    <h2 id="detail-title" class="text-7xl md:text-9xl font-black uppercase leading-[0.8] mb-4">TITLE</h2>
+                </div>
+            </div>
+            
+            <!-- Content -->
+            <div class="max-w-[90rem] mx-auto p-6 md:p-12 grid grid-cols-1 lg:grid-cols-3 gap-16 pb-24">
+                <div class="lg:col-span-2 space-y-12">
+                    <div>
+                        <h3 class="text-4xl font-black text-pop-yellow mb-6 uppercase border-b-2 border-white/20 pb-2 inline-block">El Desafío</h3>
+                        <p id="detail-desc" class="font-mono text-xl md:text-2xl leading-relaxed text-gray-300">
+                            Description goes here...
+                        </p>
+                    </div>
+                    
+                    <!-- Dynamic Gallery within detail -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                        <div class="h-64 bg-gray-800 border-2 border-white/20 rounded-lg overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all">
+                        </div>
+                        <div class="h-64 bg-gray-800 border-2 border-white/20 rounded-lg overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all">
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/10 p-8 border-2 border-white/20">
+                        <h3 class="text-2xl font-black text-white mb-4 uppercase">Resultado</h3>
+                        <p class="font-mono text-lg text-gray-300">
+                            Logramos incrementar el alcance de la campaña en un 200% y conectar con una audiencia joven que antes ignoraba estos problemas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sidebar Info -->
+                <div class="border-t-4 border-white pt-8 lg:border-t-0 lg:border-l-4 lg:pl-12 h-fit sticky top-12">
+                    <div class="mb-10">
+                        <h4 class="text-sm font-bold text-gray-500 uppercase mb-2 tracking-widest">Cliente</h4>
+                        <p id="detail-client" class="text-2xl font-bold font-mono">Client Name</p>
+                    </div>
+                    <div class="mb-10">
+                        <h4 class="text-sm font-bold text-gray-500 uppercase mb-2 tracking-widest">Servicios</h4>
+                        <p id="detail-services" class="text-2xl font-bold font-mono">Services List</p>
+                    </div>
+                    <div class="mb-10">
+                        <h4 class="text-sm font-bold text-gray-500 uppercase mb-2 tracking-widest">Año</h4>
+                        <p id="detail-year" class="text-2xl font-bold font-mono">2024</p>
+                    </div>
+                    <button class="w-full bg-pop-pink text-white py-4 font-bold uppercase border-2 border-white hover:bg-white hover:text-black transition-colors hover-trigger">
+                        Visitar Web ↗
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT MODAL -->
+    <div id="modal-contacto" class="fixed inset-0 z-[100] bg-pop-black hidden flex-col items-center justify-center transition-transform duration-500 -translate-y-full text-white h-full">
+        <button onclick="closeModal()" class="absolute top-8 right-8 text-5xl hover:text-pop-yellow transition-colors hover-trigger">✕</button>
+        <div class="w-full max-w-3xl px-6 overflow-y-auto max-h-screen py-12">
+            <h2 class="text-7xl md:text-9xl font-black mb-8 text-pop-yellow leading-none">HOLA.</h2>
+            <form onsubmit="event.preventDefault(); alert('Mensaje Enviado. Rock on!'); closeModal();" class="space-y-8 font-mono text-2xl">
+                <div class="border-b-4 border-white/30 focus-within:border-pop-yellow transition-colors group">
+                    <input type="text" placeholder="TU NOMBRE" class="w-full bg-transparent py-4 outline-none placeholder-gray-600 focus:text-pop-yellow group-hover:pl-4 transition-all" required>
+                </div>
+                <div class="border-b-4 border-white/30 focus-within:border-pop-yellow transition-colors group">
+                    <input type="email" placeholder="TU EMAIL" class="w-full bg-transparent py-4 outline-none placeholder-gray-600 focus:text-pop-yellow group-hover:pl-4 transition-all" required>
+                </div>
+                <div class="border-b-4 border-white/30 focus-within:border-pop-yellow transition-colors group">
+                    <textarea placeholder="¿CUÁL ES EL PLAN?" rows="1" class="w-full bg-transparent py-4 outline-none placeholder-gray-600 resize-none focus:text-pop-yellow group-hover:pl-4 transition-all" required></textarea>
+                </div>
+                <button class="bg-pop-yellow text-black px-12 py-6 font-black text-3xl w-full border-4 border-transparent hover:border-white hover:bg-black hover:text-white transition-all hover-trigger uppercase tracking-widest mt-8 shadow-[8px_8px_0px_#fff]">
+                    ENVIAR
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA PROJECTS (Expanded Content) ---
+        const projectData = {
+            'voces': {
+                title: 'Voces Urbanas',
+                tag: 'RETRATO',
+                desc: 'Esta campaña no se trató solo de tomar fotos bonitas. Fue un grito de guerra visual. Nos adentramos en los barrios más marginados de la ciudad para capturar la esencia cruda y sin filtros de sus líderes. Utilizamos una estética de alto contraste y tipografía brutalista para asegurar que el mensaje no pudiera ser ignorado en las calles ni en las redes sociales.',
+                client: 'Colectivo Ciudadano',
+                services: 'Branding, Fotografía, OOH',
+                year: '2024',
+                img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'futurelab': {
+                title: 'Future Lab',
+                tag: 'TECH',
+                desc: 'El desafío era claro: hacer que la programación fuera atractiva para jóvenes en riesgo de exclusión. Desarrollamos una plataforma web3 gamificada donde cada línea de código desbloqueaba recompensas reales. La interfaz oscura y neón conectó inmediatamente con la cultura gamer.',
+                client: 'EduTech Foundation',
+                services: 'Web Dev, UX/UI, Strategy',
+                year: '2024',
+                img: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'bionet': {
+                title: 'Bio-Net',
+                tag: 'ECO',
+                desc: '¿Cómo visualizar lo invisible? Creamos un sistema de diseño para una red global de sensores ambientales que traduce big data complejo en visualizaciones digeribles y hermosas. El objetivo: impulsar la conciencia sobre el cambio climático a través de la belleza de los datos.',
+                client: 'Green Earth Alliance',
+                services: 'Data Viz, App Design',
+                year: '2023',
+                img: 'https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'kidsfuture': {
+                title: 'Kids Future',
+                tag: 'BRANDING',
+                desc: 'Rebranding total para una ONG infantil internacional. Nos alejamos de la estética triste tradicional para enfocarnos en la esperanza, el color y la energía de la juventud.',
+                client: 'Save The Children (Concept)',
+                services: 'Rebranding, Merch',
+                year: '2024',
+                img: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'facechange': {
+                title: 'Face of Change',
+                tag: 'FOTO',
+                desc: 'Serie documental fotográfica que retrata a los líderes comunitarios anónimos. Una exposición itinerante que mezcla arte urbano con narrativa social.',
+                client: 'Museo de Arte Moderno',
+                services: 'Dirección de Arte',
+                year: '2023',
+                img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'urbanflow': {
+                title: 'Urban Flow',
+                tag: 'ARQUITECTURA',
+                desc: 'Diseño de espacios públicos inclusivos. Creamos la identidad y señalética para parques urbanos diseñados para la accesibilidad universal.',
+                client: 'Muni Lab',
+                services: 'Environmental Design',
+                year: '2023',
+                img: 'https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'mindmatters': {
+                title: 'Mind Matters',
+                tag: 'SALUD',
+                desc: 'Campaña digital para desestigmatizar la salud mental en el trabajo. Usamos humor negro y gráficos pop para romper el hielo en conversaciones difíciles.',
+                client: 'Corp Health',
+                services: 'Social Media, Video',
+                year: '2024',
+                img: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'rawdata': {
+                title: 'Raw Data',
+                tag: 'BIG DATA',
+                desc: 'Informe anual interactivo. Convertimos 500 páginas de reportes financieros en una experiencia web inmersiva que los donantes realmente querían leer.',
+                client: 'Transparency Intl',
+                services: 'Web Design',
+                year: '2022',
+                img: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'neonrights': {
+                title: 'Neon Rights',
+                tag: 'ACTIVISMO',
+                desc: 'Guerrilla marketing para derechos digitales. Proyecciones láser en edificios gubernamentales para protestar contra la vigilancia masiva.',
+                client: 'Privacy First',
+                services: 'Activism, Projections',
+                year: '2024',
+                img: 'https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'solar': {
+                title: 'Solar Init',
+                tag: 'ENERGY',
+                desc: 'Iniciativa para llevar energía solar a comunidades desconectadas. Diseñamos los kits de autoinstalación con instrucciones visuales universales.',
+                client: 'Sun For All',
+                services: 'Product Design, Manuals',
+                year: '2025',
+                img: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'ocean': {
+                title: 'Ocean Clean',
+                tag: 'PLASTIC',
+                desc: 'Campaña viral para la limpieza de océanos. Creamos una instalación artística hecha de plástico recuperado que viajó por 5 ciudades costeras.',
+                client: 'Blue World',
+                services: 'Art Direction, Events',
+                year: '2024',
+                img: 'https://images.unsplash.com/photo-1621451537084-482c73073a0f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            },
+            'senior': {
+                title: 'Silver Tech',
+                tag: 'EDUCATION',
+                desc: 'Programa de alfabetización digital para la tercera edad. Diseñamos interfaces ultra-accesibles y materiales de aprendizaje con tipografía grande y alto contraste.',
+                client: 'Age Well NGO',
+                services: 'UX Research, Print',
+                year: '2023',
+                img: 'https://images.unsplash.com/photo-1516321497487-e288fb19713f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+            }
+        };
+
+        // --- 1. LOADER & REVEAL ---
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.transform = 'translateY(-100%)';
+                // Trigger Scroll Observer after load
+                setTimeout(observeScroll, 500);
+            }, 1000);
+        });
+
+        // --- 2. CUSTOM CURSOR ---
+        const cursor = document.getElementById('cursor');
+        window.addEventListener('mousemove', (e) => {
+            if(cursor) cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+        });
+
+        document.querySelectorAll('.hover-trigger, a, button, .brutal-card').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hover-active'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hover-active'));
+        });
+
+        // --- 3. VELOCITY SKEW EFFECT ---
+        const wrapper = document.getElementById('main-wrapper');
+        let currentPos = window.pageYOffset;
+        
+        const skewLoop = () => {
+            const newPos = window.pageYOffset;
+            const diff = newPos - currentPos;
+            const skew = Math.max(Math.min(diff * 0.1, 5), -5); // Limit skew
+            
+            if(wrapper) wrapper.style.transform = `skewY(${skew}deg)`;
+            
+            currentPos = newPos;
+            requestAnimationFrame(skewLoop);
+        }
+        skewLoop();
+
+        // --- 4. SCROLL PROGRESS BAR ---
+        window.addEventListener('scroll', () => {
+            const scroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (scroll / height) * 100;
+            document.getElementById('scroll-progress').style.width = scrolled + '%';
+        });
+
+        // --- 5. SCROLL REVEAL OBSERVER ---
+        function observeScroll() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.slide-up').forEach(el => observer.observe(el));
+        }
+
+        // --- 6. TEXT SCRAMBLE HOVER ---
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*";
+        document.querySelectorAll(".hover-scramble").forEach(element => {
+            element.onmouseenter = event => {  
+                let iteration = 0;
+                clearInterval(element.interval);
+                
+                element.interval = setInterval(() => {
+                    event.target.innerText = event.target.innerText
+                    .split("")
+                    .map((letter, index) => {
+                        if(index < iteration) return event.target.dataset.text[index];
+                        return letters[Math.floor(Math.random() * letters.length)]
+                    })
+                    .join("");
+                    
+                    if(iteration >= event.target.dataset.text.length){ 
+                        clearInterval(element.interval);
+                    }
+                    iteration += 1 / 3;
+                }, 30);
+            }
+        });
+
+        // --- 7. MODAL LOGIC ---
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if(id === 'modal-menu') {
+                el.classList.remove('hidden');
+                setTimeout(() => {
+                    el.classList.add('active');
+                    el.classList.remove('pointer-events-none');
+                }, 10);
+            } else {
+                el.classList.remove('hidden');
+                el.classList.add('modal-open'); // Trigger stagger
+                setTimeout(() => el.style.transform = 'translateY(0)', 10);
+            }
+        }
+
+        function closeModal() {
+            // Close Menu
+            const menu = document.getElementById('modal-menu');
+            if(menu.classList.contains('active')) {
+                menu.classList.remove('active');
+                menu.classList.add('pointer-events-none');
+                setTimeout(() => menu.classList.add('hidden'), 600);
+            }
+            
+            // Close Slides
+            ['modal-proyectos', 'modal-contacto'].forEach(id => {
+                const el = document.getElementById(id);
+                if(!el.classList.contains('hidden')) {
+                    const dir = id === 'modal-contacto' ? '-100%' : '100%';
+                    el.style.transform = `translateY(${dir})`;
+                    el.classList.remove('modal-open');
+                    setTimeout(() => el.classList.add('hidden'), 500);
+                }
+            });
+        }
+
+        // --- 8. PROJECT DETAIL MODAL LOGIC ---
+        function openProjectDetail(projectId) {
+            const data = projectData[projectId];
+            if (!data) return;
+
+            // Populate data
+            document.getElementById('detail-title').innerText = data.title;
+            document.getElementById('detail-desc').innerText = data.desc;
+            document.getElementById('detail-client').innerText = data.client;
+            document.getElementById('detail-services').innerText = data.services;
+            document.getElementById('detail-year').innerText = data.year;
+            document.getElementById('detail-tag').innerText = data.tag;
+            document.getElementById('detail-image').src = data.img;
+
+            // Show Modal
+            const modal = document.getElementById('modal-project-detail');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.style.transform = 'translateY(0)', 10);
+        }
+
+        function closeProjectDetail() {
+            const modal = document.getElementById('modal-project-detail');
+            modal.style.transform = 'translateY(100%)';
+            setTimeout(() => modal.classList.add('hidden'), 500);
+        }
+    </script>
+</body>
+</html>
